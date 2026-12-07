@@ -32,8 +32,7 @@ pub struct ProxyServiceSpec {
     pub domain: String,
 
     /// Whether the proxy serves the domain.
-    #[serde(default = "yes")]
-    #[schemars(default = "yes")]
+    #[serde(default = "default_true")]
     pub enabled: bool,
 
     /// The protocol the proxy speaks to the Service.
@@ -41,8 +40,7 @@ pub struct ProxyServiceSpec {
     pub protocol: Protocol,
 
     /// Send the public domain as the Host header, rather than the Service's address.
-    #[serde(default = "yes")]
-    #[schemars(default = "yes")]
+    #[serde(default = "default_true")]
     pub pass_host_header: bool,
 
     /// Rewrite the Location header of the Service's redirects, replacing the
@@ -64,7 +62,7 @@ pub struct ProxyServiceSpec {
     pub access_restrictions: AccessRestrictions,
 }
 
-fn yes() -> bool {
+fn default_true() -> bool {
     true
 }
 
@@ -91,8 +89,7 @@ pub enum Protocol {
 #[serde(rename_all = "camelCase")]
 pub struct Sso {
     /// Whether visitors must log in. Disabling it makes the service public.
-    #[serde(default = "yes")]
-    #[schemars(default = "yes")]
+    #[serde(default = "default_true")]
     pub enabled: bool,
     /// The NetBird groups, by name, whose users may log in. Empty allows every user.
     #[serde(default)]
