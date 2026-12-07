@@ -1,0 +1,38 @@
+# The URL of the NetBird management API, like https://netbird.example.com.
+# https://api.netbird.io for NetBird Cloud.
+managementURL: ""
+
+# The cluster's name, without dots. It is part of the name of every proxy
+# service the operator creates, so the clusters sharing a NetBird account must
+# have different names.
+clusterName: ""
+
+# The Secret with the NetBird API key, in the release namespace. The service
+# user it belongs to must be allowed to manage reverse proxy services.
+apiKeySecret:
+  name: netbird-mgmt-api-key
+  key: NB_API_KEY
+
+# How often each ProxyService is synced again. It undoes changes made to its
+# proxy service in the NetBird dashboard.
+resyncSeconds: 300
+
+# The log level, like info or debug.
+logLevel: info
+
+image:
+  repository: ghcr.io/kerwood/netbird-proxy-operator
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

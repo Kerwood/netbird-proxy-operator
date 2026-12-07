@@ -1,0 +1,69 @@
+name: PR
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'chart/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dagger/dagger-for-github@v8.4.1
+        with:
+          call: test
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          version: "0.21.12"
+
+  lint:
+    name: Clippy linting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dagger/dagger-for-github@v8.4.1
+        with:
+          call: lint
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          version: "0.21.12"
+
+  format:
+    name: Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dagger/dagger-for-github@v8.4.1
+        with:
+          call: fmt
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          version: "0.21.12"
+
+  crd:
+    name: CRD up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dagger/dagger-for-github@v8.4.1
+        with:
+          call: check-crd
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          version: "0.21.12"
+
+  versionConflict:
+    name: Version conflict
+    if: startsWith(github.event.pull_request.title, 'release:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dagger/dagger-for-github@v8.4.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          call: check-version-conflict --gh-auth-token env://GITHUB_TOKEN
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          version: "0.21.12"

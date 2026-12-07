@@ -1,0 +1,271 @@
+{
+  "apiVersion": "apiextensions.k8s.io/v1",
+  "kind": "CustomResourceDefinition",
+  "metadata": {
+    "name": "proxyservices.netbird.kerwood.dk"
+  },
+  "spec": {
+    "group": "netbird.kerwood.dk",
+    "names": {
+      "kind": "ProxyService",
+      "plural": "proxyservices",
+      "shortNames": [
+        "nbps"
+      ],
+      "singular": "proxyservice"
+    },
+    "scope": "Namespaced",
+    "versions": [
+      {
+        "additionalPrinterColumns": [
+          {
+            "jsonPath": ".spec.domain",
+            "name": "Domain",
+            "type": "string"
+          },
+          {
+            "jsonPath": ".status.target",
+            "name": "Target",
+            "type": "string"
+          },
+          {
+            "jsonPath": ".status.conditions[?(@.type==\"Ready\")].status",
+            "name": "Ready",
+            "type": "string"
+          },
+          {
+            "jsonPath": ".status.conditions[?(@.type==\"Ready\")].reason",
+            "name": "Reason",
+            "type": "string"
+          },
+          {
+            "jsonPath": ".metadata.creationTimestamp",
+            "name": "Age",
+            "type": "date"
+          }
+        ],
+        "name": "v1alpha1",
+        "schema": {
+          "openAPIV3Schema": {
+            "description": "Auto-generated derived type for ProxyServiceSpec via `CustomResource`",
+            "properties": {
+              "spec": {
+                "properties": {
+                  "accessRestrictions": {
+                    "default": {
+                      "allowedCidrs": [],
+                      "allowedCountries": [],
+                      "blockedCidrs": [],
+                      "blockedCountries": [],
+                      "crowdsec": "off"
+                    },
+                    "description": "Who may connect at all, by address, country and CrowdSec reputation.",
+                    "properties": {
+                      "allowedCidrs": {
+                        "default": [],
+                        "description": "If set, only these CIDRs may connect.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "allowedCountries": {
+                        "default": [],
+                        "description": "ISO 3166-1 alpha-2 country codes, like DK. If set, only these countries may connect.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "blockedCidrs": {
+                        "default": [],
+                        "description": "CIDRs that may not connect.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "blockedCountries": {
+                        "default": [],
+                        "description": "Country codes that may not connect.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "crowdsec": {
+                        "default": "off",
+                        "description": "CrowdSec IP reputation, if the proxy supports it.",
+                        "enum": [
+                          "off",
+                          "observe",
+                          "enforce"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "domain": {
+                    "description": "The public domain, like app.example.com. It must be a domain the\nNetBird reverse proxy serves.",
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "default": true,
+                    "description": "Whether the proxy serves the domain.",
+                    "type": "boolean"
+                  },
+                  "passHostHeader": {
+                    "default": true,
+                    "description": "Send the public domain as the Host header, rather than the Service's address.",
+                    "type": "boolean"
+                  },
+                  "protocol": {
+                    "default": "http",
+                    "description": "The protocol the proxy speaks to the Service.",
+                    "enum": [
+                      "http",
+                      "https"
+                    ],
+                    "type": "string"
+                  },
+                  "rewriteRedirects": {
+                    "default": false,
+                    "description": "Rewrite the Location header of the Service's redirects, replacing the\nService's address with the public domain. For apps that redirect to\ntheir own address.",
+                    "type": "boolean"
+                  },
+                  "serviceRef": {
+                    "description": "The Service to expose. It must be of type LoadBalancer: the proxy\nreaches it on its LoadBalancer IP, through a NetBird network resource\nthat covers that IP.",
+                    "properties": {
+                      "name": {
+                        "description": "The name of a Service in the same namespace.",
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "port": {
+                        "description": "The Service port to send requests to.",
+                        "format": "int32",
+                        "maximum": 65535.0,
+                        "minimum": 1.0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "port"
+                    ],
+                    "type": "object"
+                  },
+                  "skipTlsVerify": {
+                    "default": false,
+                    "description": "Skip verifying the Service's TLS certificate, with protocol https.",
+                    "type": "boolean"
+                  },
+                  "sso": {
+                    "default": {
+                      "enabled": true,
+                      "groups": []
+                    },
+                    "description": "Login with NetBird SSO. On unless disabled.",
+                    "properties": {
+                      "enabled": {
+                        "default": true,
+                        "description": "Whether visitors must log in. Disabling it makes the service public.",
+                        "type": "boolean"
+                      },
+                      "groups": {
+                        "default": [],
+                        "description": "The NetBird groups, by name, whose users may log in. Empty allows every user.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "domain",
+                  "serviceRef"
+                ],
+                "type": "object"
+              },
+              "status": {
+                "nullable": true,
+                "properties": {
+                  "conditions": {
+                    "default": [],
+                    "items": {
+                      "properties": {
+                        "lastTransitionTime": {
+                          "description": "RFC 3339.",
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "description": "True, False or Unknown.",
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "lastTransitionTime",
+                        "message",
+                        "reason",
+                        "status",
+                        "type"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "observedGeneration": {
+                    "description": "The generation the status is for.",
+                    "format": "int64",
+                    "nullable": true,
+                    "type": "integer"
+                  },
+                  "serviceId": {
+                    "description": "The ID of the NetBird proxy service.",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "target": {
+                    "description": "The address the proxy sends requests to.",
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "url": {
+                    "description": "The public URL.",
+                    "nullable": true,
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "spec"
+            ],
+            "title": "ProxyService",
+            "type": "object"
+          }
+        },
+        "served": true,
+        "storage": true,
+        "subresources": {
+          "status": {}
+        }
+      }
+    ]
+  }
+}
