@@ -32,8 +32,9 @@ use crate::{
 pub const FINALIZER: &str = "netbird.kerwood.dk/cleanup";
 
 /// How long to wait before trying again when the ProxyService can't be
-/// synced yet, like while the Service waits for its LoadBalancer IP.
-const NOT_READY_RETRY: Duration = Duration::from_secs(60);
+/// synced yet, like while the Service waits for its LoadBalancer IP, which
+/// usually takes seconds.
+const NOT_READY_RETRY: Duration = Duration::from_secs(15);
 
 pub struct Context {
     pub kube: Client,
@@ -87,7 +88,13 @@ pub fn owner_name(cluster: &str, namespace: &str, name: &str) -> String {
 
 pub async fn reconcile(ps: Arc<ProxyService>, ctx: Arc<Context>) -> Result<Action, Error> {
     let api: Api<ProxyService> = Api::namespaced(ctx.kube.clone(), &ps.namespace().unwrap_or_default());
-    finalizer(&api, FINALIZER, ps, |event| {
+    // The watch's copy can be behind, like while the watch catches up after
+    // the API was unreachable. A deletion it hasn't seen yet would then be
+    // synced as if nothing happened, so the ProxyService is read again.
+    let Some(ps) = api.get_opt(&ps.name_any()).await? else {
+        return Ok(Action::await_change());
+    };
+    finalizer(&api, FINALIZER, Arc::new(ps), |event| {
         let (api, ctx) = (&api, &ctx);
         async move {
             match event {
